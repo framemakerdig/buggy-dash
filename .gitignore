@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+pc/logs/
+pc/screen5_settings.json*
+pc/idle_off_min.txt
+pc/screen_margins.txt
+.debug-events

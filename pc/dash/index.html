@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XJ Dash</title>
+<style>
+  /* Works offline: no fonts, scripts or images from the internet. */
+  :root {
+    --bg: #0b0d10; --panel: #14181d; --panel-2: #1b2027; --line: #2a313a;
+    --text: #eef0f2; --dim: #8a939e; --faint: #4a525c;
+    --amber: #ffb020; --green: #3fd17a; --red: #ff4f4f; --blue: #5ab0ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; padding: 12px 16px 14px; gap: 12px; min-height: 100vh; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand { font-weight: 800; letter-spacing: .12em; font-size: 14px; color: var(--dim); margin-right: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--line); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+  .pill.live .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .pill.warn .dot { background: var(--amber); }
+  .pill.bad .dot { background: var(--red); }
+  .pill.rec .dot { background: var(--red); animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .msg { color: var(--dim); font-size: 13px; flex: 1; min-width: 160px; }
+  button { font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button.codes.has { border-color: var(--amber); color: var(--amber); }
+
+  .dials { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; position: relative; }
+  .dial { display: flex; flex-direction: column; align-items: center; }
+  .dial svg { width: 100%; max-height: 38vh; display: block; }
+  .dial .sub { display: flex; gap: 14px; justify-content: center; color: var(--dim); font-size: 13px; margin-top: -4px; flex-wrap: wrap; }
+  .dial .sub b { color: var(--text); font-weight: 600; }
+  .needle { transition: transform .35s ease-out; transform-origin: 100px 100px; }
+  .stale { opacity: .35; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile .label { color: var(--dim); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .tile .val { font-size: 30px; font-weight: 700; margin-top: 2px; }
+  .tile .val small { font-size: 15px; color: var(--dim); font-weight: 600; margin-left: 3px; }
+  .tile .note { font-size: 12.5px; color: var(--dim); margin-top: 3px; min-height: 1.3em; }
+  .bar { height: 6px; background: var(--panel-2); border-radius: 3px; margin-top: 8px; overflow: hidden; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--amber); border-radius: 3px; transition: width .3s; }
+  .bar .mid { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--dim); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+  .tag.good { background: rgba(63,209,122,.15); color: var(--green); }
+  .tag.warn { background: rgba(255,176,32,.15); color: var(--amber); }
+  .tag.bad { background: rgba(255,79,79,.18); color: var(--red); }
+  .tag.none { background: var(--panel-2); color: var(--dim); }
+
+  .trend { display: grid; grid-template-columns: 1fr; }
+  .trend .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--dim); }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: currentColor; }
+  canvas { width: 100%; height: 120px; display: block; margin-top: 6px; }
+
+  .hot-flash { animation: hot 1s steps(2) infinite; }
+  @keyframes hot { 50% { background: rgba(255,79,79,.18); } }
+
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; max-width: 520px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h2 { margin: 0 0 10px; font-size: 17px; }
+  dialog li { margin: 4px 0; }
+  dialog .foot { color: var(--dim); font-size: 13px; margin-top: 12px; }
+  input[type=text] { width: 100%; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; margin: 6px 0 12px; }
+
+  .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 18px; font-size: 13px; margin-top: 6px; }
+  .details div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 4px 0; }
+  .details span { color: var(--dim); }
+  .details b { font-weight: 600; }
+  .unsup { color: var(--dim); font-size: 12.5px; margin-top: 8px; }
+  @media (max-width: 620px) { .dials { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">XJ DASH</span>
+  <span class="pill" id="status"><span class="dot"></span><span id="statusText">Connecting</span></span>
+  <span class="pill" id="rec" hidden><span class="dot"></span><span id="recText" class="num">REC</span></span>
+  <span class="msg" id="msg"></span>
+  <button class="codes" id="codesBtn" hidden>Codes</button>
+  <button id="markBtn" title="Write a note with the current readings into the marks file (M key)">Mark</button>
+  <button id="fsBtn" title="Full screen (F key)">Full screen</button>
+</header>
+
+<section class="dials">
+  <div class="card dial" id="rpmCard"><svg id="rpmDial" viewBox="0 0 200 168"></svg>
+    <div class="sub"><span>Throttle <b id="tps" class="num">–</b></span><span>Idle air <b id="iac" class="num">–</b></span></div></div>
+  <div class="card dial" id="ectCard"><svg id="ectDial" viewBox="0 0 200 168"></svg>
+    <div class="sub"><span>Peak <b id="ectPeak" class="num">–</b></span><span>Trend <b id="ectTrend" class="num">–</b></span></div></div>
+</section>
+
+<section class="tiles">
+  <div class="card tile" id="sparkTile"><div class="label">Spark advance</div>
+    <div class="val num"><span id="spark">–</span><small>°</small></div><div class="note" id="sparkNote"></div>
+    <div class="bar"><i id="sparkBar"></i></div></div>
+  <div class="card tile" id="mapTile"><div class="label">Engine load (MAP)</div>
+    <div class="val num"><span id="map">–</span><small>psi</small></div><div class="note" id="mapNote"></div>
+    <div class="bar"><i id="mapBar"></i></div></div>
+  <div class="card tile" id="o2Tile"><div class="label">O2 sensor</div>
+    <div class="val num"><span id="o2">–</span><small>V</small></div><div class="note"><span class="tag none" id="loop">LOOP –</span></div>
+    <div class="bar"><i id="o2Bar" style="background:var(--blue)"></i><span class="mid" style="left:50%"></span></div></div>
+  <div class="card tile" id="trimTile"><div class="label">Long-term fuel trim</div>
+    <div class="val num"><span id="trim">–</span><small>%</small></div><div class="note" id="trimNote"></div>
+    <div class="bar"><span class="mid" id="trimMid"></span><i id="trimBar"></i></div></div>
+  <div class="card tile" id="iatTile"><div class="label">Intake air</div>
+    <div class="val num"><span id="iat">–</span><small>°F</small></div><div class="note" id="iatNote"></div></div>
+  <div class="card tile" id="batTile"><div class="label">Battery</div>
+    <div class="val num"><span id="bat">–</span><small>V</small></div><div class="note" id="batNote"></div></div>
+  <div class="card tile" id="knockTile"><div class="label">Knock sensor</div>
+    <div class="val num"><span id="knock">–</span><small>V</small></div><div class="note" id="knockNote">Watch for jumps under load</div></div>
+  <div class="card tile" id="baroTile"><div class="label">Altitude · vacuum</div>
+    <div class="val num"><span id="alt">–</span><small>ft</small></div><div class="note" id="baroNote"></div></div>
+  <div class="card tile" id="idleTrimTile"><div class="label">Idle fuel trim</div>
+    <div class="val num"><span id="idleTrim">–</span><small>%</small></div><div class="note" id="idleTrimNote"></div></div>
+  <div class="card tile" id="syncTile"><div class="label">Cam / crank sync</div>
+    <div class="val" style="font-size:22px;padding-top:6px"><span class="tag none" id="sync">–</span></div><div class="note">Distributor and crank sensor agree</div></div>
+  <div class="card tile" id="ambTile"><div class="label">Air at the battery</div>
+    <div class="val num"><span id="amb">–</span><small>°F</small></div><div class="note">Outside / battery-box temperature</div></div>
+</section>
+
+<section class="card">
+  <div class="label" style="color:var(--dim);font-size:12px;font-weight:600;letter-spacing:.06em">SENSOR DETAILS <span style="font-weight:500;letter-spacing:0">· each refreshes every ~10 s</span></div>
+  <div class="details num">
+    <div><span>Coolant sensor signal</span><b id="ectV">–</b></div>
+    <div><span>Intake air sensor signal</span><b id="iatV">–</b></div>
+    <div><span>MAP sensor signal</span><b id="mapV">–</b></div>
+    <div><span>Key-on cycles, error slot 1</span><b id="cyc1">–</b></div>
+    <div><span>Key-on cycles, error slot 2</span><b id="cyc2">–</b></div>
+    <div><span>Key-on cycles, error slot 3</span><b id="cyc3">–</b></div>
+    <div><span>Speed (logged, not verified)</span><b id="mph">–</b></div>
+  </div>
+  <div class="unsup" id="unsup" hidden></div>
+</section>
+
+<section class="card trend">
+  <div class="head"><div class="label" style="color:var(--dim);font-size:12px;font-weight:600;letter-spacing:.06em">LAST 10 MINUTES</div>
+    <div class="legend"><span style="color:var(--amber)">Coolant</span><span style="color:var(--blue)">Intake air</span><span style="color:var(--faint)">Engine speed</span></div></div>
+  <canvas id="chart"></canvas>
+</section>
+
+<dialog id="codesDlg"><h2>Stored fault codes</h2><ul id="codesList"></ul>
+  <div class="foot">Read when the dashboard connected. This page never erases codes: erasing also resets the fuel the computer has learned.</div>
+  <form method="dialog" style="text-align:right;margin-top:12px"><button>Close</button></form></dialog>
+
+<dialog id="markDlg"><h2>Mark this moment</h2>
+  <div class="foot" style="margin:0">Saved with the time, coolant, rpm and speed. For example: "Glowshift 205", "downshifted".</div>
+  <form id="markForm"><input type="text" id="markNote" placeholder="Note (optional)" autocomplete="off">
+  <div style="text-align:right;display:flex;gap:8px;justify-content:flex-end"><button type="button" id="markCancel">Cancel</button><button type="submit">Save mark</button></div></form></dialog>
+
+<script>
+// ---------- settings for this buggy ----------
+const COOLANT_WARN = 215;   // °F: amber
+const COOLANT_HOT  = 225;   // °F: red, flashing
+const REDLINE      = 5000;  // rpm
+const STALE_S      = 6;     // dim a reading not updated for this long
+const TRIM_MIN = -20, TRIM_MAX = 40;   // the computer's learning limits, in counts (−5.2 % … +10.4 %)
+
+// ---------- SVG dial ----------
+const NS = "http://www.w3.org/2000/svg";
+const A0 = -225, A1 = 45;  // sweep 270°, gap at the bottom
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function pol(a, r) { const t = a * Math.PI / 180; return [100 + r * Math.cos(t), 100 + r * Math.sin(t)]; }
+function arc(r, a0, a1) { const [x0, y0] = pol(a0, r), [x1, y1] = pol(a1, r); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; }
+
+function makeDial(svg, o) {
+  const ang = v => A0 + (Math.max(o.min, Math.min(o.max, v)) - o.min) / (o.max - o.min) * (A1 - A0);
+  el("path", { d: arc(82, A0, A1), stroke: "#2a313a", "stroke-width": 10, fill: "none", "stroke-linecap": "round" }, svg);
+  for (const z of o.zones || []) el("path", { d: arc(82, ang(z[0]), ang(z[1])), stroke: z[2], "stroke-width": 10, fill: "none" }, svg);
+  for (let v = o.min; v <= o.max + 1e-9; v += o.minor) {
+    const major = Math.abs((v - o.min) / o.major - Math.round((v - o.min) / o.major)) < 1e-6;
+    const [x0, y0] = pol(ang(v), major ? 70 : 74), [x1, y1] = pol(ang(v), 77);
+    el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: major ? "#c9ced4" : "#4a525c", "stroke-width": major ? 2 : 1 }, svg);
+    if (major) { const [tx, ty] = pol(ang(v), 59); const t = el("text", { x: tx, y: ty + 3.5, "text-anchor": "middle", fill: "#8a939e", "font-size": 10, "font-weight": 600 }, svg); t.textContent = o.fmt ? o.fmt(v) : v; }
+  }
+  const g = el("g", { class: "needle" }, svg);
+  el("line", { x1: 100, y1: 100, x2: 100 + 66, y2: 100, stroke: "#ffb020", "stroke-width": 3.5, "stroke-linecap": "round" }, g);
+  el("circle", { cx: 100, cy: 100, r: 7, fill: "#1b2027", stroke: "#ffb020", "stroke-width": 2.5 }, svg);
+  const val = el("text", { x: 100, y: 140, "text-anchor": "middle", fill: "#eef0f2", "font-size": 30, "font-weight": 800, class: "num" }, svg);
+  const lab = el("text", { x: 100, y: 158, "text-anchor": "middle", fill: "#8a939e", "font-size": 10.5, "font-weight": 700, "letter-spacing": "1.5" }, svg);
+  lab.textContent = o.label; val.textContent = "–";
+  g.style.transform = `rotate(${A0}deg)`;
+  return { set(v, text) { g.style.transform = `rotate(${ang(v)}deg)`; val.textContent = text; }, val };
+}
+
+const rpmDial = makeDial(document.getElementById("rpmDial"), { min: 0, max: 6000, major: 1000, minor: 500, label: "RPM", fmt: v => v / 1000,
+  zones: [[REDLINE, 6000, "#ff4f4f"]] });
+const ectDial = makeDial(document.getElementById("ectDial"), { min: 100, max: 260, major: 40, minor: 10, label: "COOLANT °F",
+  zones: [[COOLANT_WARN, COOLANT_HOT, "#ffb020"], [COOLANT_HOT, 260, "#ff4f4f"]] });
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+function setStale(id, stamp, now) { $(id).classList.toggle("stale", !stamp || now - stamp > STALE_S); }
+function tag(elm, cls, text) { elm.className = "tag " + cls; elm.textContent = text; }
+
+// History for the chart, the loop guess and the coolant trend.
+const hist = [];           // {t, ect, iat, rpm}
+const o2hist = [];         // {t, v}
+let ectPeak = null, iatPeak = null, lastSeq = -1;
+
+function loopGuess(now) {
+  while (o2hist.length && now - o2hist[0].t > 10) o2hist.shift();
+  const recent = o2hist.filter(s => now - s.t <= 8);
+  if (recent.length < 5) return ["none", "LOOP –"];
+  let cross = 0;
+  for (let i = 1; i < recent.length; i++) if ((recent[i - 1].v - 0.45) * (recent[i].v - 0.45) < 0) cross++;
+  const mean = recent.reduce((s, x) => s + x.v, 0) / recent.length;
+  if (cross >= 3) return ["good", "CLOSED LOOP"];
+  if (mean > 0.6) return ["warn", "OPEN · RICH"];
+  if (mean < 0.3) return ["warn", "OPEN · LEAN"];
+  return ["none", "LOOP ?"];
+}
+
+function ectTrend(now) {
+  const pts = hist.filter(h => h.ect != null && now - h.t <= 90);
+  if (pts.length < 6 || pts[pts.length - 1].t - pts[0].t < 30) return null;
+  const n = pts.length, mt = pts.reduce((s, p) => s + p.t, 0) / n, mv = pts.reduce((s, p) => s + p.ect, 0) / n;
+  let num = 0, den = 0; for (const p of pts) { num += (p.t - mt) * (p.ect - mv); den += (p.t - mt) ** 2; }
+  return den ? num / den * 60 : null;   // °F per minute
+}
+
+// ---------- render ----------
+function render(s) {
+  const now = s.server_time, v = s.values, st = s.stamp;
+  // status
+  const pill = $("status");
+  const map = { live: ["live", s.demo ? "Live · demo" : "Live"], no_signal: ["warn", "No signal"], no_bridge: ["bad", "No Nano"], connecting: ["", "Connecting"] };
+  const [cls, txt] = map[s.status] || ["", s.status];
+  pill.className = "pill " + cls; $("statusText").textContent = txt; $("msg").textContent = s.message || "";
+  if (s.log) { $("rec").hidden = false; $("rec").className = "pill rec"; const e = Math.max(0, now - s.log_started); $("recText").textContent = `REC ${Math.floor(e / 60)}:${String(Math.floor(e % 60)).padStart(2, "0")}`; $("rec").title = "pc/logs/" + s.log; }
+  if (s.codes) { const b = $("codesBtn"); b.hidden = false; const n = s.codes.list.length; b.textContent = n ? `${n} code${n > 1 ? "s" : ""}` : "No codes"; b.classList.toggle("has", n > 0);
+    $("codesList").innerHTML = n ? s.codes.list.map(c => `<li><b>${c.code}</b> ${c.text}</li>`).join("") : "<li>None stored</li>"; }
+
+  if (s.seq !== lastSeq) {
+    lastSeq = s.seq;
+    if (v.o2 != null && st.o2) { if (!o2hist.length || o2hist[o2hist.length - 1].t !== st.o2) o2hist.push({ t: st.o2, v: v.o2 }); }
+    if (!hist.length || now - hist[hist.length - 1].t >= 1) hist.push({ t: now, ect: st.ect && now - st.ect < STALE_S ? v.ect : null, iat: st.iat && now - st.iat < STALE_S ? v.iat : null, rpm: st.rpm && now - st.rpm < STALE_S ? v.rpm : null });
+    while (hist.length && now - hist[0].t > 600) hist.shift();
+  }
+
+  // dials
+  if (v.rpm != null) rpmDial.set(v.rpm, Math.round(v.rpm));
+  setStale("rpmCard", st.rpm, now);
+  if (v.ect != null) {
+    ectDial.set(v.ect, Math.round(v.ect));
+    ectPeak = Math.max(ectPeak ?? v.ect, v.ect); $("ectPeak").textContent = Math.round(ectPeak) + "°";
+    const hot = v.ect >= COOLANT_HOT, warm = v.ect >= COOLANT_WARN;
+    ectDial.val.setAttribute("fill", hot ? "#ff4f4f" : warm ? "#ffb020" : "#eef0f2");
+    $("ectCard").classList.toggle("hot-flash", hot);
+  }
+  const tr = ectTrend(now);
+  $("ectTrend").textContent = tr == null ? "–" : `${tr > 0.3 ? "▲" : tr < -0.3 ? "▼" : "■"} ${tr > 0 ? "+" : ""}${f1(tr)}°/min`;
+  setStale("ectCard", st.ect, now);
+  if (v.tps != null) $("tps").textContent = f1(v.tps) + " V";
+  if (v.iac != null) $("iac").textContent = v.iac + " steps";
+
+  // tiles
+  if (v.spark != null) { $("spark").textContent = f1(v.spark); $("sparkBar").style.width = Math.max(0, Math.min(100, v.spark / 50 * 100)) + "%"; }
+  setStale("sparkTile", st.spark, now);
+  if (v.map != null) {
+    $("map").textContent = f1(v.map);
+    $("mapBar").style.width = Math.min(100, v.map / 14.7 * 100) + "%";
+    $("mapNote").textContent = v.map < 6.5 ? "Light load · high vacuum" : v.map < 10 ? "Cruising load" : v.map < 12.5 ? "Heavy load" : "Wide open / full load";
+  }
+  setStale("mapTile", st.map, now);
+  if (v.spark != null && v.map != null) $("sparkNote").textContent = v.map > 10 ? "Under load: watch this in top gear" : "";
+  if (v.o2 != null) { $("o2").textContent = v.o2.toFixed(2); $("o2Bar").style.width = Math.min(100, v.o2 / 1.0 * 100) + "%"; }
+  const [lc, lt] = loopGuess(now); tag($("loop"), lc, lt);
+  setStale("o2Tile", st.o2, now);
+  if (v.trim != null) {
+    const pct = v.trim * 100 / 384;
+    $("trim").textContent = (pct > 0 ? "+" : pct < 0 ? "−" : "") + Math.abs(pct).toFixed(1);
+    const span = TRIM_MAX - TRIM_MIN, zero = -TRIM_MIN / span * 100, pos = (Math.max(TRIM_MIN, Math.min(TRIM_MAX, v.trim)) - TRIM_MIN) / span * 100;
+    $("trimMid").style.left = zero + "%";
+    const bar = $("trimBar"); bar.style.left = Math.min(zero, pos) + "%"; bar.style.width = Math.abs(pos - zero) + "%";
+    const atLimit = v.trim <= TRIM_MIN || v.trim >= TRIM_MAX;
+    bar.style.background = atLimit ? "var(--red)" : "var(--amber)";
+    $("trimNote").innerHTML = atLimit ? `<span class="tag bad">AT LIMIT</span> ${v.trim < 0 ? "can't remove more fuel" : "can't add more fuel"}`
+      : v.trim < 0 ? "Removing fuel" : v.trim > 0 ? "Adding fuel" : "No correction";
+  }
+  setStale("trimTile", st.trim, now);
+  if (v.iat != null) { $("iat").textContent = Math.round(v.iat); iatPeak = Math.max(iatPeak ?? v.iat, v.iat); $("iatNote").textContent = `Peak ${Math.round(iatPeak)}°`; }
+  setStale("iatTile", st.iat, now);
+  if (v.bat != null) {
+    $("bat").textContent = v.bat.toFixed(1);
+    const t = v.bat_target;
+    $("batNote").textContent = t != null
+      ? `Computer wants ${t.toFixed(1)} V · ${v.bat >= t - 0.4 ? "on target" : `${(t - v.bat).toFixed(1)} V short`}`
+      : v.bat < 12.6 ? "Low: not charging?" : v.bat < 13.5 ? "Charging, a little low" : v.bat <= 14.8 ? "Charging" : "High";
+  }
+  setStale("batTile", st.bat, now);
+  if (v.knock_v != null) $("knock").textContent = v.knock_v.toFixed(2);
+  setStale("knockTile", st.knock_v, now);
+  if (v.baro != null) {
+    $("alt").textContent = Math.round((1 - Math.pow(v.baro / 14.696, 0.190263)) * 145442 / 100) * 100;
+    const vac = v.vacuum != null ? v.vacuum : v.map != null ? v.baro - v.map : null;
+    $("baroNote").textContent = `Air ${f1(v.baro)} psi` + (vac != null ? ` · vacuum ${f1(vac * 2.036)} inHg` : "");
+  }
+  setStale("baroTile", st.baro, now);
+  if (v.idle_trim != null) {
+    const c = v.idle_trim - 128, pct = c * 100 / 384;
+    $("idleTrim").textContent = (pct > 0 ? "+" : pct < 0 ? "−" : "") + Math.abs(pct).toFixed(1);
+    $("idleTrimNote").innerHTML = c <= TRIM_MIN || c >= TRIM_MAX ? `<span class="tag bad">AT LIMIT</span>` : c < 0 ? "Removing fuel at idle" : c > 0 ? "Adding fuel at idle" : "No correction";
+  }
+  setStale("idleTrimTile", st.idle_trim, now);
+  if (v.sync != null) tag($("sync"), v.sync === "IN-SYNC" ? "good" : "warn", v.sync === "IN-SYNC" ? "IN SYNC" : "NOT IN SYNC");
+  setStale("syncTile", st.sync, now);
+  if (v.ambient != null) $("amb").textContent = Math.round(v.ambient);
+  setStale("ambTile", st.ambient, now);
+  const det = { ectV: ["ect_v", x => x.toFixed(2) + " V"], iatV: ["iat_v", x => x.toFixed(2) + " V"], mapV: ["map_v", x => x.toFixed(2) + " V"],
+    cyc1: ["cycles1", x => x], cyc2: ["cycles2", x => x], cyc3: ["cycles3", x => x], mph: ["mph", x => x + " mph"] };
+  for (const id in det) { const [k, fmt] = det[id]; if (v[k] != null) $(id).textContent = fmt(v[k]); $(id).classList.toggle("stale", !st[k] || now - st[k] > 30); }
+  if (s.unsupported && s.unsupported.length) { $("unsup").hidden = false; $("unsup").textContent = "This computer doesn't answer: " + s.unsupported.join(", "); }
+
+  drawChart(now);
+}
+
+// ---------- chart ----------
+function drawChart(now) {
+  const c = $("chart"), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const tx = t => w - (now - t) / 600 * w, lo = 60, hi = 260, ty = v => h - 14 - (v - lo) / (hi - lo) * (h - 22);
+  x.font = "10px -apple-system, sans-serif"; x.fillStyle = "#4a525c"; x.strokeStyle = "#20262e"; x.lineWidth = 1;
+  for (const g of [100, 150, 200, 250]) { x.beginPath(); x.moveTo(0, ty(g)); x.lineTo(w, ty(g)); x.stroke(); x.fillText(g + "°", 2, ty(g) - 3); }
+  x.strokeStyle = "rgba(255,79,79,.45)"; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, ty(COOLANT_HOT)); x.lineTo(w, ty(COOLANT_HOT)); x.stroke(); x.setLineDash([]);
+  for (let m = 2; m < 10; m += 2) x.fillText(`−${m} min`, tx(now - m * 60) - 18, h - 2);
+  const line = (key, color, scale, width) => {
+    x.strokeStyle = color; x.lineWidth = width; x.beginPath(); let on = false;
+    for (const p of hist) { if (p[key] == null) { on = false; continue; } const yy = scale(p[key]); on ? x.lineTo(tx(p.t), yy) : x.moveTo(tx(p.t), yy); on = true; }
+    x.stroke();
+  };
+  line("rpm", "#3a424c", v => h - 14 - Math.min(1, v / 6000) * (h - 22), 1.5);
+  line("iat", "#5ab0ff", ty, 2);
+  line("ect", "#ffb020", ty, 2.5);
+}
+
+// ---------- stream ----------
+let latest = null;
+function connectStream() {
+  const es = new EventSource("/events");
+  es.onmessage = e => { latest = JSON.parse(e.data); latest.server_time_local = Date.now() / 1000; render(latest); };
+  es.onerror = () => { $("status").className = "pill bad"; $("statusText").textContent = "Dashboard stopped"; $("msg").textContent = "Start it again: .venv/bin/python pc/xj_dash.py"; };
+}
+connectStream();
+// keep the REC clock and stale dimming moving between updates
+setInterval(() => { if (latest) { const drift = Date.now() / 1000 - latest.server_time_local; render({ ...latest, server_time: latest.server_time + drift }); } }, 1000);
+
+// ---------- buttons ----------
+$("codesBtn").onclick = () => $("codesDlg").showModal();
+$("fsBtn").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+function openMark() { $("markNote").value = ""; $("markDlg").showModal(); $("markNote").focus(); }
+$("markBtn").onclick = openMark;
+$("markCancel").onclick = () => $("markDlg").close();
+$("markForm").onsubmit = async e => {
+  e.preventDefault(); $("markDlg").close();
+  const r = await fetch("/mark", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note: $("markNote").value }) });
+  const b = $("markBtn"); b.textContent = r.ok ? "Marked ✓" : "Not logging yet"; setTimeout(() => b.textContent = "Mark", 1500);
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || document.querySelector("dialog[open]")) return;
+  if (e.key === "m" || e.key === "M") { e.preventDefault(); openMark(); }
+  if (e.key === "f" || e.key === "F") $("fsBtn").click();
+});
+window.addEventListener("resize", () => latest && drawChart(latest.server_time));
+</script>
+</body>
+</html>

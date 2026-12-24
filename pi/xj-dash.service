@@ -1,0 +1,26 @@
+# Buggy dash on the 7" screen, straight to the display (no desktop, no login). Installed by pi/setup-pi.sh,
+# which fills in @USER@ and @REPO@.
+[Unit]
+Description=Buggy dash (xj_screen5.py)
+After=xj-splash.service
+Wants=xj-splash.service
+# no network wait: the dash never needs it
+
+[Service]
+User=@USER@
+Group=@USER@
+WorkingDirectory=@REPO@
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=PYTHONUNBUFFERED=1
+RuntimeDirectory=xj-dash
+RuntimeDirectoryPreserve=yes
+ExecStart=@REPO@/.venv/bin/python pc/xj_screen5.py --fullscreen --port auto
+Restart=always
+RestartSec=1
+TTYPath=/dev/tty1
+StandardInput=tty-force
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

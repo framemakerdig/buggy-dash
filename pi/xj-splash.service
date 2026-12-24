@@ -1,0 +1,14 @@
+# Boot picture: copies a ready-made raw image onto the screen as soon as the framebuffer exists, and again when
+# the display driver takes over and changes the pixel format (pi/xj-splash.sh). It runs alongside the boot and
+# never holds it up. No dependency on dev-fb0.device: the framebuffer isn't tagged for systemd, so waiting on it
+# hangs 90 s (found on the real Pi, Dec 10).
+[Unit]
+Description=Buggy dash boot picture
+DefaultDependencies=no
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/xj-splash
+
+[Install]
+WantedBy=sysinit.target
