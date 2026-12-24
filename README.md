@@ -37,10 +37,10 @@ Open `arduino/xj_bridge/xj_bridge.ino` in the Arduino IDE, choose **Arduino Nano
 Start with Raspberry Pi OS Lite (64-bit), the screen connected and Wi-Fi working. On the Pi:
 
 ```sh
-sudo apt install -y git
-git clone https://github.com/framemakerdig/buggy-dash.git
-cd buggy-dash
-sudo pi/setup-pi.sh
+sudo apt install -y git &&
+git clone https://github.com/framemakerdig/buggy-dash.git &&
+cd buggy-dash &&
+sudo pi/setup-pi.sh &&
 sudo reboot
 ```
 
