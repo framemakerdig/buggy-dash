@@ -1,0 +1,32 @@
+CRAWLTOPIA BUGGY DASH ENCLOSURE
+Build guide: https://tablyr.com/buggy-dash/#box
+
+FILES
+  enclosure-body.stl    the box      192 x 114 x 50 mm
+  enclosure-front.stl   the front    198 x 119 x 9 mm
+  enclosure.blend       both parts, to change in Blender
+
+PRINTING
+  - The files are in millimeters. If a part loads tiny, set the units to mm.
+  - The front is 198 mm long. Check that it fits your printer's bed.
+  - Print in ASA. PLA goes soft in a hot vehicle.
+  - If your slicer offers to repair the body, let it.
+
+BEFORE YOU PRINT
+  - Measure your screen first. The opening is about 156 x 90 mm, and on my
+    build the edge covered the top of the picture. Make the opening bigger in
+    Blender, or shrink the picture in software (see step 11 of the guide).
+  - The box is made for the Pi to mount on the back of the screen.
+  - Plan your cable holes and vents. Drill them or add them in Blender.
+
+CREDITS AND LICENSE
+  Changed by Crawltopia (resized, with a deeper body) from
+  "Raspberry Pi 7 Inch TFT Touchscreen Enclosure (Remixed)" by christinloehner
+  https://www.thingiverse.com/thing:4834065
+  licensed under Creative Commons Attribution.
+  That design is based on one by lewdfinger:
+  https://www.thingiverse.com/thing:2814678
+
+  This version is shared under Creative Commons Attribution 4.0:
+  https://creativecommons.org/licenses/by/4.0/
+  Keep these credits if you share or change it. No warranty.

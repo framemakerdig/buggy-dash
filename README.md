@@ -57,6 +57,10 @@ The dash starts by itself after that. `pi/setup-pi.sh` lists what it changes at 
 | Use your own boot picture | Replace `pi/splash.png` (800 × 480), run the setup script again |
 | See why the dash didn't start | `journalctl -u xj-dash -b` on the Pi |
 
+## Enclosure
+
+The 3D print files (STL) and the Blender file are in [`enclosure/`](enclosure), with printing notes in its README. Measure your screen before you print.
+
 ## What has been tested
 
 - It runs in one buggy with a 1994 Jeep 4.0L computer. The scanner underneath was built on a 1994 Cherokee XJ 4.0L. Other 1991–95 computers of this family (SBEC) are likely but untested.
@@ -69,4 +73,4 @@ Built on [xj-scanner by MZULALI](https://github.com/MZULALI/xj-scanner), which w
 
 Changes from xj-scanner, made in December 2026: the touchscreen dash, oil and trans sender support in the Nano firmware, streaming rpm, the beeper and the Raspberry Pi setup. The new code was written with Claude Code.
 
-Free software under the [GPLv3](LICENSE), like the projects it's built on. The Crawltopia name and logo belong to Crawltopia.
+Free software under the [GPLv3](LICENSE), like the projects it's built on. The files in [`enclosure/`](enclosure) are separate: they're changed from [a design by christinloehner](https://www.thingiverse.com/thing:4834065), based on [one by lewdfinger](https://www.thingiverse.com/thing:2814678), and shared under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The Crawltopia name and logo belong to Crawltopia.
