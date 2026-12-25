@@ -61,6 +61,8 @@ The dash starts by itself after that. `pi/setup-pi.sh` lists what it changes at 
 
 The 3D print files (STL) and the Blender file are in [`enclosure/`](enclosure), with printing notes in its README. Measure your screen before you print.
 
+**Don't print it in PLA.** It starts to soften around 140 °F, which a hot vehicle can reach. Use ASA (best for heat and sun), ABS or PETG.
+
 ## What has been tested
 
 - It runs in one buggy with a 1994 Jeep 4.0L computer. The scanner underneath was built on a 1994 Cherokee XJ 4.0L. Other 1991–95 computers of this family (SBEC) are likely but untested.

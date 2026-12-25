@@ -6,10 +6,16 @@ FILES
   enclosure-front.stl   the front    198 x 119 x 19 mm
   enclosure.blend       both parts, to change in Blender
 
+DON'T PRINT IT IN PLA
+  PLA starts to soften around 140 F, and a closed vehicle or a spot near the
+  engine can get that hot. Use a plastic that handles more heat:
+  - ASA: best pick. Handles heat and sun.
+  - ABS: similar heat resistance, but sun wears it down over time.
+  - PETG: easier to print, but softens sooner, around 175 F.
+
 PRINTING
   - The files are in millimeters. If a part loads tiny, set the units to mm.
   - The front is 198 mm long. Check that it fits your printer's bed.
-  - Print in ASA. PLA goes soft in a hot vehicle.
   - If your slicer offers to repair the body, let it.
 
 BEFORE YOU PRINT
